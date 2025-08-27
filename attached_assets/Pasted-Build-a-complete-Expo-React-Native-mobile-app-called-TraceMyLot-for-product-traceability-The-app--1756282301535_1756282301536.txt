@@ -1,0 +1,90 @@
+Build a complete Expo React Native mobile app called "TraceMyLot" for product traceability.
+The app must allow clients to:
+
+1. Core Features
+
+Home screen with two main options:
+
+Scan QR Code
+
+Enter Lot Number Manually
+
+QR Code Scanner using expo-barcode-scanner or expo-camera to scan product codes.
+
+Manual Entry Screen with a text input and a search button to fetch traceability details by lot number.
+
+Results Screen that displays full supply chain traceability:
+
+Product origin (farm, factory, etc.)
+
+Processing stages (dates, checkpoints, quality checks)
+
+Transport and distribution history
+
+Final delivery status
+
+(Optional) Show timeline view or step-by-step cards with icons.
+
+Error Handling: show user-friendly messages if the lot number is not found or invalid QR is scanned.
+
+2. Backend Integration
+
+Use an API endpoint: https://your-backend.com/api/traceability/:lotNumber.
+
+Fetch JSON data and map it into UI cards/timeline.
+
+Example JSON format:
+
+{
+  "lotNumber": "12345",
+  "origin": "Avocado Farm - Morocco",
+  "stages": [
+    {"step": "Harvested", "date": "2025-05-12"},
+    {"step": "Processed", "date": "2025-05-14"},
+    {"step": "Shipped", "date": "2025-05-18"},
+    {"step": "Warehouse", "date": "2025-05-21"},
+    {"step": "Delivered", "date": "2025-05-25"}
+  ]
+}
+
+3. UI & UX
+
+Use React Navigation for navigation between screens.
+
+Apply Tailwind RN or Styled Components for styling (clean, modern UI).
+
+Add a loading spinner while fetching data.
+
+Results screen should be scrollable and well-designed.
+
+(Optional) Add a map view if origin/transport has GPS data.
+
+4. Extra Features
+
+History Screen: Save last 5 searched/scanned lot numbers (local storage using AsyncStorage).
+
+Offline Mode: Cache last result so it’s viewable without internet.
+
+Dark/Light Theme support.
+
+(Optional) Multi-language (English, French, Arabic).
+
+5. Deployment
+
+Make the app production-ready with EAS Build (Expo Application Services).
+
+Prepare for publishing to Google Play Store and Apple App Store.
+
+6. Tech Stack
+
+Expo React Native
+
+React Navigation
+
+expo-barcode-scanner (for QR scanning)
+
+Axios or Fetch API for backend calls
+
+AsyncStorage for local history
+
+Tailwind RN or Styled Components for styling
