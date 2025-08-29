@@ -1,0 +1,944 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruits for You - Product Traceability</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --radius: 8px;
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(222 14% 11%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 14% 11%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222 14% 11%);
+            --primary: hsl(142 71% 45%);
+            --primary-foreground: hsl(0 0% 98%);
+            --secondary: hsl(217 91% 60%);
+            --secondary-foreground: hsl(0 0% 98%);
+            --muted: hsl(210 20% 96%);
+            --muted-foreground: hsl(215 13% 45%);
+            --accent: hsl(210 20% 96%);
+            --accent-foreground: hsl(222 14% 11%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(0 0% 98%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(142 71% 45%);
+        }
+        
+        .dark {
+            --background: hsl(222 14% 11%);
+            --foreground: hsl(210 20% 98%);
+            --card: hsl(222 14% 14%);
+            --card-foreground: hsl(210 20% 98%);
+            --popover: hsl(222 14% 14%);
+            --popover-foreground: hsl(210 20% 98%);
+            --primary: hsl(142 71% 45%);
+            --primary-foreground: hsl(0 0% 98%);
+            --secondary: hsl(217 91% 60%);
+            --secondary-foreground: hsl(0 0% 98%);
+            --muted: hsl(217 32% 17%);
+            --muted-foreground: hsl(215 20% 65%);
+            --accent: hsl(217 32% 17%);
+            --accent-foreground: hsl(210 20% 98%);
+            --destructive: hsl(0 62% 50%);
+            --destructive-foreground: hsl(0 0% 98%);
+            --border: hsl(217 32% 27%);
+            --input: hsl(217 32% 27%);
+            --ring: hsl(142 71% 45%);
+        }
+
+        .mobile-container {
+            max-width: 390px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--background);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            position: relative;
+        }
+
+        .scan-overlay {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(2px);
+        }
+
+        .scan-frame {
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px hsl(142 71% 45% / 0.3);
+        }
+
+        .timeline-line {
+            background: linear-gradient(to bottom, var(--primary), var(--border));
+        }
+
+        .camera-permission {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+        }
+
+        .floating-action {
+            box-shadow: 0 8px 25px hsl(142 71% 45% / 0.3);
+        }
+
+        .loading-shimmer {
+            background: linear-gradient(90deg, var(--muted) 25%, var(--accent) 50%, var(--muted) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <div class="mobile-container">
+        <!-- @COMPONENT: HomeScreen -->
+        <div id="homeScreen" class="screen active p-6 pt-16">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-apple-alt text-primary-foreground text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-foreground">Fruits for You</h1>
+                </div>
+                <button data-event="click:toggleTheme" class="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
+                    <i class="fas fa-moon text-muted-foreground"></i>
+                </button>
+            </div>
+
+            <!-- Welcome Message -->
+            <div class="bg-card rounded-lg p-6 mb-8 border border-border">
+                <h2 class="text-xl font-semibold text-card-foreground mb-2">Track Your Product</h2>
+                <p class="text-muted-foreground">Scan a QR code or enter a lot number to trace your product's journey from farm to table.</p>
+            </div>
+
+            <!-- Main Actions -->
+            <div class="space-y-4 mb-8">
+                <!-- QR Scan Button -->
+                <button data-event="click:openScanner" data-implementation="Should open camera and QR scanner overlay" 
+                        class="w-full bg-primary text-primary-foreground rounded-lg p-6 flex items-center gap-4 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]">
+                    <div class="w-12 h-12 bg-primary-foreground/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-qrcode text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-lg font-semibold">Scan QR Code</h3>
+                        <p class="text-primary-foreground/80 text-sm">Point camera at product QR code</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-xl ml-auto"></i>
+                </button>
+
+                <!-- Manual Entry Button -->
+                <button data-event="click:openManualEntry" data-implementation="Should navigate to manual entry screen"
+                        class="w-full bg-secondary text-secondary-foreground rounded-lg p-6 flex items-center gap-4 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]">
+                    <div class="w-12 h-12 bg-secondary-foreground/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-keyboard text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="text-lg font-semibold">Enter Lot Number</h3>
+                        <p class="text-secondary-foreground/80 text-sm">Type lot number manually</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-xl ml-auto"></i>
+                </button>
+            </div>
+
+            <!-- Recent Searches -->
+            <div class="bg-card rounded-lg border border-border p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-card-foreground">Recent Searches</h3>
+                    <button data-event="click:viewHistory" class="text-primary text-sm font-medium">View All</button>
+                </div>
+                
+                <!-- @MAP: recentSearches.slice(0, 3).map(search => ( -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                        <div class="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-box text-primary text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm" data-bind="search.lotNumber">AV12345</p>
+                            <p class="text-xs text-muted-foreground" data-bind="search.productName">Organic Avocados</p>
+                        </div>
+                        <p class="text-xs text-muted-foreground" data-bind="search.date">2 days ago</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 bg-muted rounded-lg">
+                        <div class="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-apple-alt text-primary text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm" data-bind="search.lotNumber">OR67890</p>
+                            <p class="text-xs text-muted-foreground" data-bind="search.productName">Valencia Oranges</p>
+                        </div>
+                        <p class="text-xs text-muted-foreground" data-bind="search.date">5 days ago</p>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </div>
+        <!-- @END_COMPONENT: HomeScreen -->
+
+        <!-- @COMPONENT: QRScannerScreen -->
+        <div id="scannerScreen" class="screen hidden absolute inset-0 bg-black">
+            <!-- Camera Viewport -->
+            <div class="relative w-full h-full">
+                <!-- Camera preview placeholder -->
+                <div class="w-full h-full bg-gray-900 flex items-center justify-center">
+                    <p class="text-white text-center">
+                        <i class="fas fa-camera text-4xl mb-4 block"></i>
+                        Camera Preview<br>
+                        <span class="text-sm opacity-75">WebRTC camera stream would appear here</span>
+                    </p>
+                </div>
+
+                <!-- Scan Overlay -->
+                <div class="absolute inset-0 scan-overlay">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between p-4 pt-16">
+                        <button data-event="click:closeScannerScreen" class="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                            <i class="fas fa-times text-white"></i>
+                        </button>
+                        <h2 class="text-white font-semibold">Scan QR Code</h2>
+                        <button data-event="click:toggleFlash" class="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                            <i class="fas fa-bolt text-white"></i>
+                        </button>
+                    </div>
+
+                    <!-- Scan Frame -->
+                    <div class="flex-1 flex items-center justify-center p-8">
+                        <div class="relative">
+                            <div class="w-64 h-64 scan-frame rounded-2xl relative">
+                                <!-- Corner brackets -->
+                                <div class="absolute top-2 left-2 w-6 h-6 border-l-4 border-t-4 border-primary rounded-tl-lg"></div>
+                                <div class="absolute top-2 right-2 w-6 h-6 border-r-4 border-t-4 border-primary rounded-tr-lg"></div>
+                                <div class="absolute bottom-2 left-2 w-6 h-6 border-l-4 border-b-4 border-primary rounded-bl-lg"></div>
+                                <div class="absolute bottom-2 right-2 w-6 h-6 border-r-4 border-b-4 border-primary rounded-br-lg"></div>
+                                
+                                <!-- Scanning line -->
+                                <div class="absolute top-1/2 left-4 right-4 h-0.5 bg-primary animate-pulse"></div>
+                            </div>
+                            
+                            <p class="text-white text-center mt-6 text-sm">
+                                Position QR code within the frame
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Actions -->
+                    <div class="p-6">
+                        <button data-event="click:switchToManualEntry" 
+                                class="w-full bg-white/20 text-white rounded-lg p-4 flex items-center justify-center gap-2 backdrop-blur-sm">
+                            <i class="fas fa-keyboard"></i>
+                            Enter Lot Number Manually
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Camera Permission Overlay -->
+                <div class="absolute inset-0 camera-permission hidden flex items-center justify-center p-6">
+                    <div class="bg-card rounded-2xl p-8 max-w-sm text-center">
+                        <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-camera text-primary text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-card-foreground mb-2">Camera Access Required</h3>
+                        <p class="text-muted-foreground mb-6">Allow camera access to scan QR codes and trace your products.</p>
+                        <div class="space-y-3">
+                            <button data-event="click:requestCameraPermission" 
+                                    class="w-full bg-primary text-primary-foreground rounded-lg p-3 font-medium">
+                                Allow Camera Access
+                            </button>
+                            <button data-event="click:useManuaEntry" 
+                                    class="w-full bg-muted text-muted-foreground rounded-lg p-3 font-medium">
+                                Use Manual Entry Instead
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: QRScannerScreen -->
+
+        <!-- @COMPONENT: ManualEntryScreen -->
+        <div id="manualEntryScreen" class="screen hidden p-6 pt-16">
+            <!-- Header -->
+            <div class="flex items-center mb-8">
+                <button data-event="click:goBack" class="w-10 h-10 bg-muted rounded-lg flex items-center justify-center mr-4">
+                    <i class="fas fa-arrow-left text-muted-foreground"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-foreground">Enter Lot Number</h1>
+            </div>
+
+            <!-- Form -->
+            <div class="space-y-6">
+                <div class="bg-card rounded-lg p-6 border border-border">
+                    <h2 class="text-lg font-semibold text-card-foreground mb-4">Product Lot Number</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-sm font-medium text-muted-foreground mb-2 block">Lot Number</label>
+                            <input type="text" 
+                                   placeholder="e.g., AV12345, OR67890"
+                                   data-bind="lotNumber"
+                                   class="w-full p-4 bg-input border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent">
+                        </div>
+                        
+                        <button data-event="click:searchLotNumber" 
+                                data-implementation="Should validate input and make API call to fetch traceability data"
+                                class="w-full bg-primary text-primary-foreground rounded-lg p-4 font-semibold flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]">
+                            <i class="fas fa-search"></i>
+                            Search Product
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Examples -->
+                <div class="bg-card rounded-lg p-6 border border-border">
+                    <h3 class="text-lg font-semibold text-card-foreground mb-4">Try These Examples</h3>
+                    
+                    <div class="grid grid-cols-1 gap-3">
+                        <button data-event="click:fillExample" data-value="AV12345"
+                                class="text-left p-4 bg-muted rounded-lg hover:bg-accent transition-colors">
+                            <p class="font-medium text-sm">AV12345</p>
+                            <p class="text-xs text-muted-foreground">Organic Avocados from Morocco</p>
+                        </button>
+                        
+                        <button data-event="click:fillExample" data-value="OR67890"
+                                class="text-left p-4 bg-muted rounded-lg hover:bg-accent transition-colors">
+                            <p class="font-medium text-sm">OR67890</p>
+                            <p class="text-xs text-muted-foreground">Valencia Oranges from Spain</p>
+                        </button>
+                        
+                        <button data-event="click:fillExample" data-value="BN24680"
+                                class="text-left p-4 bg-muted rounded-lg hover:bg-accent transition-colors">
+                            <p class="font-medium text-sm">BN24680</p>
+                            <p class="text-xs text-muted-foreground">Organic Bananas from Ecuador</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Searches -->
+                <div class="bg-card rounded-lg p-6 border border-border">
+                    <h3 class="text-lg font-semibold text-card-foreground mb-4">Recent Searches</h3>
+                    
+                    <!-- @MAP: recentSearches.map(search => ( -->
+                    <div class="space-y-3">
+                        <button data-event="click:selectRecentSearch" data-value="AV12345"
+                                class="w-full text-left flex items-center gap-3 p-3 bg-muted rounded-lg hover:bg-accent transition-colors">
+                            <div class="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-history text-primary text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-sm" data-bind="search.lotNumber">AV12345</p>
+                                <p class="text-xs text-muted-foreground" data-bind="search.timestamp">Searched 2 days ago</p>
+                            </div>
+                        </button>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ManualEntryScreen -->
+
+        <!-- @COMPONENT: LoadingScreen -->
+        <div id="loadingScreen" class="screen hidden flex items-center justify-center p-6">
+            <div class="text-center">
+                <div class="w-16 h-16 border-4 border-muted border-t-primary rounded-full animate-spin mx-auto mb-6"></div>
+                <h2 class="text-xl font-semibold text-foreground mb-2">Tracing Product</h2>
+                <p class="text-muted-foreground mb-8">Fetching supply chain information...</p>
+                
+                <!-- Loading Steps -->
+                <div class="space-y-4 max-w-sm">
+                    <div class="flex items-center gap-3 p-3 bg-card rounded-lg border border-border">
+                        <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                            <i class="fas fa-check text-primary-foreground text-xs"></i>
+                        </div>
+                        <span class="text-sm text-card-foreground">Validating lot number</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 bg-card rounded-lg border border-border">
+                        <div class="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        <span class="text-sm text-card-foreground">Fetching supply chain data</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 p-3 bg-muted rounded-lg opacity-50">
+                        <div class="w-6 h-6 bg-border rounded-full"></div>
+                        <span class="text-sm text-muted-foreground">Processing timeline</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: LoadingScreen -->
+
+        <!-- @COMPONENT: ResultsScreen -->
+        <div id="resultsScreen" class="screen hidden">
+            <!-- Header -->
+            <div class="sticky top-0 bg-background/95 backdrop-blur-sm border-b border-border p-6 pt-16 z-10">
+                <div class="flex items-center mb-4">
+                    <button data-event="click:goBackToHome" class="w-10 h-10 bg-muted rounded-lg flex items-center justify-center mr-4">
+                        <i class="fas fa-arrow-left text-muted-foreground"></i>
+                    </button>
+                    <div class="flex-1">
+                        <h1 class="text-xl font-bold text-foreground">Product Journey</h1>
+                        <p class="text-sm text-muted-foreground" data-bind="product.lotNumber">Lot #AV12345</p>
+                    </div>
+                    <button data-event="click:shareResults" class="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
+                        <i class="fas fa-share text-muted-foreground"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 pb-24">
+                <!-- Product Overview -->
+                <div class="bg-card rounded-lg p-6 border border-border mb-6">
+                    <div class="flex items-start gap-4">
+                        <!-- Organic Avocados on a wooden cutting board in a modern kitchen -->
+                        <img src="https://images.unsplash.com/photo-1549476464-37392f717541?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                             alt="Organic Avocados on wooden cutting board" 
+                             class="w-20 h-20 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h2 class="text-lg font-semibold text-card-foreground mb-1" data-bind="product.name">Organic Avocados</h2>
+                            <p class="text-sm text-muted-foreground mb-2" data-bind="product.variety">Hass Variety</p>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-primary/20 text-primary px-2 py-1 rounded-full text-xs font-medium">Organic</span>
+                                <span class="bg-secondary/20 text-secondary px-2 py-1 rounded-full text-xs font-medium">Fresh</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Origin Card -->
+                <div class="bg-card rounded-lg p-6 border border-border mb-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-map-marker-alt text-primary"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-card-foreground">Origin</h3>
+                    </div>
+                    
+                    <!-- Vast avocado farm with rolling hills in Morocco during golden hour -->
+                    <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=200" 
+                         alt="Avocado farm in Morocco with rolling hills" 
+                         class="w-full h-32 rounded-lg object-cover mb-4">
+                    
+                    <div class="space-y-2">
+                        <p class="font-medium text-card-foreground" data-bind="origin.name">Green Valley Farm</p>
+                        <p class="text-sm text-muted-foreground" data-bind="origin.location">Agadir, Morocco</p>
+                        <p class="text-xs text-muted-foreground" data-bind="origin.certification">Certified Organic • Fair Trade</p>
+                    </div>
+                </div>
+
+                <!-- Supply Chain Timeline -->
+                <div class="bg-card rounded-lg p-6 border border-border mb-6">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-secondary/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-route text-secondary"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-card-foreground">Supply Chain Journey</h3>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="relative">
+                        <!-- Timeline line -->
+                        <div class="absolute left-6 top-0 bottom-0 w-0.5 timeline-line"></div>
+
+                        <!-- @MAP: stages.map((stage, index) => ( -->
+                        <div class="space-y-6">
+                            <!-- Stage 1: Harvested -->
+                            <div class="relative flex items-start gap-4">
+                                <div class="relative z-10 w-12 h-12 bg-primary rounded-full flex items-center justify-center border-4 border-background">
+                                    <i class="fas fa-seedling text-primary-foreground"></i>
+                                </div>
+                                <div class="flex-1 bg-muted rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-semibold text-foreground">Harvested</h4>
+                                        <span class="text-sm text-muted-foreground">May 12, 2025</span>
+                                    </div>
+                                    <p class="text-sm text-muted-foreground mb-3">Fresh avocados harvested at optimal ripeness</p>
+                                    <!-- Workers harvesting avocados in an orchard during sunrise -->
+                                    <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" 
+                                         alt="Workers harvesting avocados in orchard at sunrise" 
+                                         class="w-full h-24 rounded-lg object-cover">
+                                </div>
+                            </div>
+
+                            <!-- Stage 2: Processed -->
+                            <div class="relative flex items-start gap-4">
+                                <div class="relative z-10 w-12 h-12 bg-secondary rounded-full flex items-center justify-center border-4 border-background">
+                                    <i class="fas fa-industry text-secondary-foreground"></i>
+                                </div>
+                                <div class="flex-1 bg-muted rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-semibold text-foreground">Processed & Packaged</h4>
+                                        <span class="text-sm text-muted-foreground">May 14, 2025</span>
+                                    </div>
+                                    <p class="text-sm text-muted-foreground mb-3">Quality sorted, washed, and packaged for distribution</p>
+                                    <!-- Modern food processing facility with workers in clean uniforms -->
+                                    <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" 
+                                         alt="Modern food processing facility with workers" 
+                                         class="w-full h-24 rounded-lg object-cover">
+                                </div>
+                            </div>
+
+                            <!-- Stage 3: Shipped -->
+                            <div class="relative flex items-start gap-4">
+                                <div class="relative z-10 w-12 h-12 bg-accent rounded-full flex items-center justify-center border-4 border-background">
+                                    <i class="fas fa-shipping-fast text-accent-foreground"></i>
+                                </div>
+                                <div class="flex-1 bg-muted rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-semibold text-foreground">Shipped</h4>
+                                        <span class="text-sm text-muted-foreground">May 18, 2025</span>
+                                    </div>
+                                    <p class="text-sm text-muted-foreground mb-3">Loaded onto refrigerated transport truck</p>
+                                    <!-- Refrigerated delivery truck loading fresh produce at distribution center -->
+                                    <img src="https://pixabay.com/get/gabbfc38cc5b5ccd476df70d6628a7483f69b9c6643a64412cb7d2112a3b8af90381173da79424977d9c640349b4576498e833cb6381122afa69544f30d8e6c02_1280.jpg" 
+                                         alt="Refrigerated delivery truck at distribution center" 
+                                         class="w-full h-24 rounded-lg object-cover">
+                                </div>
+                            </div>
+
+                            <!-- Stage 4: Warehouse -->
+                            <div class="relative flex items-start gap-4">
+                                <div class="relative z-10 w-12 h-12 bg-muted rounded-full flex items-center justify-center border-4 border-background">
+                                    <i class="fas fa-warehouse text-muted-foreground"></i>
+                                </div>
+                                <div class="flex-1 bg-muted rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-semibold text-foreground">Distribution Center</h4>
+                                        <span class="text-sm text-muted-foreground">May 21, 2025</span>
+                                    </div>
+                                    <p class="text-sm text-muted-foreground mb-3">Stored in temperature-controlled warehouse</p>
+                                    <!-- Large modern warehouse with high shelves and forklifts moving pallets -->
+                                    <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" 
+                                         alt="Modern warehouse with high shelves and forklifts" 
+                                         class="w-full h-24 rounded-lg object-cover">
+                                </div>
+                            </div>
+
+                            <!-- Stage 5: Delivered -->
+                            <div class="relative flex items-start gap-4">
+                                <div class="relative z-10 w-12 h-12 bg-primary rounded-full flex items-center justify-center border-4 border-background">
+                                    <i class="fas fa-check text-primary-foreground"></i>
+                                </div>
+                                <div class="flex-1 bg-primary/10 rounded-lg p-4 border border-primary/20">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-semibold text-foreground">Delivered</h4>
+                                        <span class="text-sm text-primary font-medium">May 25, 2025</span>
+                                    </div>
+                                    <p class="text-sm text-muted-foreground">Ready for purchase at retail location</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Quality Certifications -->
+                <div class="bg-card rounded-lg p-6 border border-border mb-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-certificate text-primary"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-card-foreground">Quality & Certifications</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-4 bg-muted rounded-lg">
+                            <i class="fas fa-leaf text-primary text-2xl mb-2"></i>
+                            <p class="font-medium text-sm">Organic Certified</p>
+                        </div>
+                        <div class="text-center p-4 bg-muted rounded-lg">
+                            <i class="fas fa-balance-scale text-secondary text-2xl mb-2"></i>
+                            <p class="font-medium text-sm">Fair Trade</p>
+                        </div>
+                        <div class="text-center p-4 bg-muted rounded-lg">
+                            <i class="fas fa-thermometer-half text-accent text-2xl mb-2"></i>
+                            <p class="font-medium text-sm">Cold Chain</p>
+                        </div>
+                        <div class="text-center p-4 bg-muted rounded-lg">
+                            <i class="fas fa-shield-alt text-primary text-2xl mb-2"></i>
+                            <p class="font-medium text-sm">Safety Verified</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Action Button -->
+            <div class="fixed bottom-6 right-6">
+                <button data-event="click:scanAnother" 
+                        class="floating-action w-14 h-14 bg-primary text-primary-foreground rounded-full flex items-center justify-center">
+                    <i class="fas fa-qrcode text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ResultsScreen -->
+
+        <!-- @COMPONENT: ErrorScreen -->
+        <div id="errorScreen" class="screen hidden flex items-center justify-center p-6">
+            <div class="text-center max-w-sm">
+                <div class="w-20 h-20 bg-destructive/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-exclamation-triangle text-destructive text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-foreground mb-4">Product Not Found</h2>
+                <p class="text-muted-foreground mb-8">We couldn't find any traceability information for this lot number. Please check the number and try again.</p>
+                
+                <div class="space-y-3">
+                    <button data-event="click:tryAgain" 
+                            class="w-full bg-primary text-primary-foreground rounded-lg p-4 font-semibold">
+                        Try Again
+                    </button>
+                    <button data-event="click:goBackToHome" 
+                            class="w-full bg-muted text-muted-foreground rounded-lg p-4 font-medium">
+                        Back to Home
+                    </button>
+                </div>
+                
+                <div class="mt-8 p-4 bg-card rounded-lg border border-border text-left">
+                    <h4 class="font-semibold text-card-foreground mb-2">Need Help?</h4>
+                    <p class="text-sm text-muted-foreground">Make sure the lot number is correct or try scanning the QR code directly from the product packaging.</p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ErrorScreen -->
+
+        <!-- @COMPONENT: HistoryScreen -->
+        <div id="historyScreen" class="screen hidden p-6 pt-16">
+            <!-- Header -->
+            <div class="flex items-center mb-8">
+                <button data-event="click:goBackToHome" class="w-10 h-10 bg-muted rounded-lg flex items-center justify-center mr-4">
+                    <i class="fas fa-arrow-left text-muted-foreground"></i>
+                </button>
+                <div class="flex-1">
+                    <h1 class="text-2xl font-bold text-foreground">Search History</h1>
+                    <p class="text-sm text-muted-foreground">Your recent product searches</p>
+                </div>
+                <button data-event="click:clearHistory" class="text-destructive text-sm font-medium">Clear All</button>
+            </div>
+
+            <!-- History List -->
+            <div class="space-y-4">
+                <!-- @MAP: searchHistory.map(item => ( -->
+                <div class="bg-card rounded-lg p-4 border border-border">
+                    <div class="flex items-start gap-4">
+                        <!-- Fresh organic produce displayed at a farmers market -->
+                        <img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" 
+                             alt="Fresh organic produce at farmers market" 
+                             class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between mb-2">
+                                <div>
+                                    <p class="font-semibold text-card-foreground" data-bind="item.productName">Organic Avocados</p>
+                                    <p class="text-sm text-muted-foreground" data-bind="item.lotNumber">Lot #AV12345</p>
+                                </div>
+                                <span class="text-xs text-muted-foreground" data-bind="item.searchDate">2 days ago</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground mb-3" data-bind="item.origin">From Green Valley Farm, Morocco</p>
+                            <button data-event="click:viewDetails" data-value="AV12345"
+                                    class="text-primary text-sm font-medium hover:underline">
+                                View Details Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-lg p-4 border border-border">
+                    <div class="flex items-start gap-4">
+                        <!-- Bright orange citrus fruits in a modern processing facility -->
+                        <img src="https://images.unsplash.com/photo-1557844352-761f2565b576?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" 
+                             alt="Orange citrus fruits in processing facility" 
+                             class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between mb-2">
+                                <div>
+                                    <p class="font-semibold text-card-foreground" data-bind="item.productName">Valencia Oranges</p>
+                                    <p class="text-sm text-muted-foreground" data-bind="item.lotNumber">Lot #OR67890</p>
+                                </div>
+                                <span class="text-xs text-muted-foreground" data-bind="item.searchDate">5 days ago</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground mb-3" data-bind="item.origin">From Sunshine Orchards, Spain</p>
+                            <button data-event="click:viewDetails" data-value="OR67890"
+                                    class="text-primary text-sm font-medium hover:underline">
+                                View Details Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-card rounded-lg p-4 border border-border">
+                    <div class="flex items-start gap-4">
+                        <!-- Ripe yellow bananas hanging in a tropical plantation -->
+                        <img src="https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" 
+                             alt="Ripe yellow bananas in tropical plantation" 
+                             class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between mb-2">
+                                <div>
+                                    <p class="font-semibold text-card-foreground" data-bind="item.productName">Organic Bananas</p>
+                                    <p class="text-sm text-muted-foreground" data-bind="item.lotNumber">Lot #BN24680</p>
+                                </div>
+                                <span class="text-xs text-muted-foreground" data-bind="item.searchDate">1 week ago</span>
+                            </div>
+                            <p class="text-xs text-muted-foreground mb-3" data-bind="item.origin">From Tropical Farms, Ecuador</p>
+                            <button data-event="click:viewDetails" data-value="BN24680"
+                                    class="text-primary text-sm font-medium hover:underline">
+                                View Details Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="hidden text-center py-16">
+                <div class="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-history text-muted-foreground text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-foreground mb-2">No Search History</h3>
+                <p class="text-muted-foreground">Start scanning products to build your search history.</p>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: HistoryScreen -->
+    </div>
+
+    <!-- JavaScript for screen navigation and interactions -->
+    <script>
+        (function() {
+            // Screen management
+            const screens = {
+                home: document.getElementById('homeScreen'),
+                scanner: document.getElementById('scannerScreen'),
+                manualEntry: document.getElementById('manualEntryScreen'),
+                loading: document.getElementById('loadingScreen'),
+                results: document.getElementById('resultsScreen'),
+                error: document.getElementById('errorScreen'),
+                history: document.getElementById('historyScreen')
+            };
+
+            let currentScreen = 'home';
+            let isDarkMode = false;
+
+            function showScreen(screenName) {
+                // Hide all screens
+                Object.values(screens).forEach(screen => {
+                    screen.classList.add('hidden');
+                    screen.classList.remove('active');
+                });
+
+                // Show target screen
+                if (screens[screenName]) {
+                    screens[screenName].classList.remove('hidden');
+                    screens[screenName].classList.add('active', 'fade-in');
+                    currentScreen = screenName;
+                }
+            }
+
+            function toggleTheme() {
+                isDarkMode = !isDarkMode;
+                document.documentElement.classList.toggle('dark', isDarkMode);
+                
+                const themeIcon = document.querySelector('[data-event="click:toggleTheme"] i');
+                themeIcon.className = isDarkMode ? 'fas fa-sun text-muted-foreground' : 'fas fa-moon text-muted-foreground';
+            }
+
+            function simulateLoading(callback, duration = 2000) {
+                showScreen('loading');
+                setTimeout(callback, duration);
+            }
+
+            function requestCameraPermission() {
+                // TODO: Implement actual camera permission request
+                console.log('Camera permission requested');
+                // Hide permission overlay and show camera
+                const permissionOverlay = document.querySelector('.camera-permission');
+                permissionOverlay.classList.add('hidden');
+            }
+
+            function fillExampleLotNumber(value) {
+                const input = document.querySelector('input[data-bind="lotNumber"]');
+                if (input) {
+                    input.value = value;
+                    input.focus();
+                }
+            }
+
+            // Event listeners
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('[data-event]');
+                if (!target) return;
+
+                const event = target.getAttribute('data-event');
+                const value = target.getAttribute('data-value');
+
+                switch(event) {
+                    case 'click:toggleTheme':
+                        toggleTheme();
+                        break;
+                    
+                    case 'click:openScanner':
+                        showScreen('scanner');
+                        break;
+                    
+                    case 'click:openManualEntry':
+                        showScreen('manualEntry');
+                        break;
+                    
+                    case 'click:closeScannerScreen':
+                    case 'click:goBack':
+                    case 'click:goBackToHome':
+                        showScreen('home');
+                        break;
+                    
+                    case 'click:switchToManualEntry':
+                        showScreen('manualEntry');
+                        break;
+                    
+                    case 'click:searchLotNumber':
+                        const input = document.querySelector('input[data-bind="lotNumber"]');
+                        if (input && input.value.trim()) {
+                            simulateLoading(() => showScreen('results'));
+                        } else {
+                            // Show validation error
+                            input.focus();
+                            input.classList.add('border-destructive');
+                            setTimeout(() => input.classList.remove('border-destructive'), 2000);
+                        }
+                        break;
+                    
+                    case 'click:fillExample':
+                    case 'click:selectRecentSearch':
+                        if (value) fillExampleLotNumber(value);
+                        break;
+                    
+                    case 'click:viewHistory':
+                        showScreen('history');
+                        break;
+                    
+                    case 'click:requestCameraPermission':
+                        requestCameraPermission();
+                        break;
+                    
+                    case 'click:useManuaEntry':
+                        showScreen('manualEntry');
+                        break;
+                    
+                    case 'click:shareResults':
+                        // TODO: Implement sharing functionality
+                        console.log('Share results');
+                        break;
+                    
+                    case 'click:scanAnother':
+                        showScreen('scanner');
+                        break;
+                    
+                    case 'click:tryAgain':
+                        showScreen('manualEntry');
+                        break;
+                    
+                    case 'click:clearHistory':
+                        // TODO: Implement clear history
+                        console.log('Clear search history');
+                        break;
+                    
+                    case 'click:viewDetails':
+                        if (value) {
+                            simulateLoading(() => showScreen('results'));
+                        }
+                        break;
+                    
+                    case 'click:toggleFlash':
+                        // TODO: Implement flash toggle
+                        console.log('Toggle camera flash');
+                        break;
+                }
+            });
+
+            // Initialize app
+            showScreen('home');
+
+            // TODO: Implement QR code scanning using WebRTC camera API
+            // TODO: Implement API integration for traceability data
+            // TODO: Implement local storage for search history
+            // TODO: Implement offline caching capabilities
+            // TODO: Implement push notifications for product updates
+            // TODO: Implement geolocation for nearby product information
+        })();
+    </script>
+</body>
+</html>
